@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import '../utils/latex_parser.dart';
 import '../utils/rational.dart';
 import '../widgets/global_calculus_keyboard.dart';
+import '../widgets/graph_pinch_zoom.dart';
 
 class TransformationScreen extends StatefulWidget {
   const TransformationScreen({super.key, this.embedded = false});
@@ -436,8 +437,16 @@ class _TransformationScreenState extends State<TransformationScreen> {
 
               return Padding(
                 padding: const EdgeInsets.all(_chartPad),
-                child: LineChart(
+                child: GraphPinchZoom(
+                  minX: _minX,
+                  maxX: _maxX,
+                  minY: _yMin,
+                  maxY: _yMax,
+                  insets: const EdgeInsets.fromLTRB(
+                      _titleL, _titleT, _titleR, _titleB),
+                  builder: (view) => LineChart(
                   LineChartData(
+                    lineTouchData: const LineTouchData(enabled: false),
                     lineBarsData: [
                       if (_fSpots.isNotEmpty)
                         LineChartBarData(
@@ -457,10 +466,10 @@ class _TransformationScreenState extends State<TransformationScreen> {
                           dotData: const FlDotData(show: false),
                         ),
                     ],
-                    minX: _minX,
-                    maxX: _maxX,
-                    minY: _yMin,
-                    maxY: _yMax,
+                    minX: view.minX,
+                    maxX: view.maxX,
+                    minY: view.minY,
+                    maxY: view.maxY,
                     clipData: const FlClipData.all(),
                     titlesData: const FlTitlesData(
                       show: true,
@@ -477,12 +486,13 @@ class _TransformationScreenState extends State<TransformationScreen> {
                           sideTitles: SideTitles(
                               showTitles: true, reservedSize: _titleB)),
                     ),
-                    gridData: const FlGridData(
+                    gridData: FlGridData(
                       show: true,
-                      horizontalInterval: 5,
-                      verticalInterval: 5,
+                      horizontalInterval: graphGridStep(view.ySpan),
+                      verticalInterval: graphGridStep(view.xSpan),
                     ),
                     borderData: FlBorderData(show: true),
+                  ),
                   ),
                 ),
               );

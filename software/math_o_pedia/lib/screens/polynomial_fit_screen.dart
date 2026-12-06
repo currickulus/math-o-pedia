@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import '../utils/latex_parser.dart';
 import '../utils/rational.dart';
 import '../widgets/global_calculus_keyboard.dart';
+import '../widgets/graph_pinch_zoom.dart';
 import 'package:flutter/gestures.dart';
 
 class PlottedLine {
@@ -73,6 +74,11 @@ class _PolynomialFitScreenState extends State<PolynomialFitScreen> {
   double _maxX = 10;
   double _yMin = -10;
   double _yMax = 10;
+  double _scaleStartYMin = -10;
+  double _scaleStartYMax = 10;
+  double _scaleStartCenterX = 0;
+  double _scaleStartXHalf = 10;
+  Offset _scaleStartFocal = Offset.zero;
   String _steps = 'Enter a formula, tap the graph, or add points.';
 
   static const double _chartPad = 8;
@@ -2070,16 +2076,42 @@ class _PolynomialFitScreenState extends State<PolynomialFitScreen> {
                     ),
                     c,
                   ),
-                  onPanUpdate: (details) {
+                  onScaleStart: (details) {
+                    _scaleStartYMin = _yMin;
+                    _scaleStartYMax = _yMax;
+                    _scaleStartCenterX = _centerX;
+                    _scaleStartXHalf = xHalfSpan;
+                    _scaleStartFocal = details.localFocalPoint;
+                  },
+                  onScaleUpdate: (details) {
                     if (plotW <= 0 || plotH <= 0) return;
-                    final dxUnits =
-                        (details.delta.dx / plotW) * (_maxX - _minX);
-                    final dyUnits =
-                        (details.delta.dy / plotH) * (_yMax - _yMin);
+                    final start = GraphWindow(
+                      minX: _scaleStartCenterX - _scaleStartXHalf,
+                      maxX: _scaleStartCenterX + _scaleStartXHalf,
+                      minY: _scaleStartYMin,
+                      maxY: _scaleStartYMax,
+                    );
+                    final next = applyChartZoom(
+                      start: start,
+                      base: start,
+                      scale: details.scale,
+                      startFocal: _scaleStartFocal,
+                      focal: details.localFocalPoint,
+                      size: Size(c.maxWidth, c.maxHeight),
+                      insets: const EdgeInsets.fromLTRB(
+                        _chartPad + _titleL,
+                        _chartPad + _titleT,
+                        _chartPad + _titleR,
+                        _chartPad + _titleB,
+                      ),
+                      clampToBase: false,
+                      minYSpan: 0.2,
+                      maxYSpan: 2e6,
+                    );
                     setState(() {
-                      _centerX -= dxUnits;
-                      _yMin += dyUnits;
-                      _yMax += dyUnits;
+                      _yMin = next.minY;
+                      _yMax = next.maxY;
+                      _centerX = (next.minX + next.maxX) / 2;
                     });
                   },
                   child: Padding(

@@ -5,6 +5,7 @@ import 'package:katex/katex.dart';
 import '../utils/math_input.dart';
 import '../utils/rational.dart';
 import '../widgets/global_calculus_keyboard.dart';
+import '../widgets/graph_pinch_zoom.dart';
 
 class ExponentialFunctionsScreen extends StatefulWidget {
   const ExponentialFunctionsScreen({super.key, this.embedded = false});
@@ -307,24 +308,35 @@ class _ExponentialFunctionsScreenState
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 250,
-                  child: LineChart(
-                    LineChartData(
-                      lineBarsData: [
-                        LineChartBarData(
-                          spots: _spots,
-                          isCurved: true,
-                          color: Colors.indigo,
-                          barWidth: 2.5,
-                          dotData: const FlDotData(show: false),
+                  child: GraphPinchZoom(
+                    minX: _minX,
+                    maxX: _maxX,
+                    minY: _yMin,
+                    maxY: _yMax,
+                    builder: (view) => LineChart(
+                      LineChartData(
+                        lineTouchData: const LineTouchData(enabled: false),
+                        lineBarsData: [
+                          LineChartBarData(
+                            spots: _spots,
+                            isCurved: true,
+                            color: Colors.indigo,
+                            barWidth: 2.5,
+                            dotData: const FlDotData(show: false),
+                          ),
+                        ],
+                        minX: view.minX,
+                        maxX: view.maxX,
+                        minY: view.minY,
+                        maxY: view.maxY,
+                        titlesData: const FlTitlesData(show: true),
+                        gridData: FlGridData(
+                          show: true,
+                          horizontalInterval: graphGridStep(view.ySpan),
+                          verticalInterval: graphGridStep(view.xSpan),
                         ),
-                      ],
-                      minX: _minX,
-                      maxX: _maxX,
-                      minY: _yMin,
-                      maxY: _yMax,
-                      titlesData: const FlTitlesData(show: true),
-                      gridData: const FlGridData(show: true),
-                      borderData: FlBorderData(show: true),
+                        borderData: FlBorderData(show: true),
+                      ),
                     ),
                   ),
                 ),

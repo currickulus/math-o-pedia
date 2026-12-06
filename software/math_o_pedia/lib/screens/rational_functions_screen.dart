@@ -9,6 +9,7 @@ import '../utils/latex_parser.dart';
 import '../utils/math_input.dart';
 import '../utils/rational.dart';
 import '../widgets/global_calculus_keyboard.dart';
+import '../widgets/graph_pinch_zoom.dart';
 
 class RationalFunctionsScreen extends StatefulWidget {
   const RationalFunctionsScreen({super.key, this.embedded = false});
@@ -754,16 +755,27 @@ class _RationalFunctionsScreenState extends State<RationalFunctionsScreen> {
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 250,
-                  child: LineChart(
-                    LineChartData(
-                      lineBarsData: _graphBars(),
-                      minX: _minX,
-                      maxX: _maxX,
-                      minY: _yMin,
-                      maxY: _yMax,
-                      titlesData: const FlTitlesData(show: true),
-                      gridData: const FlGridData(show: true),
-                      borderData: FlBorderData(show: true),
+                  child: GraphPinchZoom(
+                    minX: _minX,
+                    maxX: _maxX,
+                    minY: _yMin,
+                    maxY: _yMax,
+                    builder: (view) => LineChart(
+                      LineChartData(
+                        lineTouchData: const LineTouchData(enabled: false),
+                        lineBarsData: _graphBars(),
+                        minX: view.minX,
+                        maxX: view.maxX,
+                        minY: view.minY,
+                        maxY: view.maxY,
+                        titlesData: const FlTitlesData(show: true),
+                        gridData: FlGridData(
+                          show: true,
+                          horizontalInterval: graphGridStep(view.ySpan),
+                          verticalInterval: graphGridStep(view.xSpan),
+                        ),
+                        borderData: FlBorderData(show: true),
+                      ),
                     ),
                   ),
                 ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:katex/katex.dart';
 
 import '../utils/rational.dart';
+import '../widgets/graph_pinch_zoom.dart';
 
 /// Inflation model: current rate vs cumulative cost to the dollar
 /// over a long horizon (default 100 years) using a standard basket (CPI).
@@ -239,12 +240,19 @@ class _InflationScreenState extends State<InflationScreen> {
           const SizedBox(height: 8),
           SizedBox(
             height: 280,
-            child: LineChart(
+            child: GraphPinchZoom(
+              minX: 0,
+              maxX: _chartMaxX,
+              minY: _chartMinY,
+              maxY: _chartMaxY,
+              insets: const EdgeInsets.fromLTRB(66, 0, 0, 50),
+              builder: (view) => LineChart(
               LineChartData(
-                minX: 0,
-                maxX: _chartMaxX,
-                minY: _chartMinY,
-                maxY: _chartMaxY,
+                lineTouchData: const LineTouchData(enabled: false),
+                minX: view.minX,
+                maxX: view.maxX,
+                minY: view.minY,
+                maxY: view.maxY,
                 lineBarsData: [
                   LineChartBarData(
                     spots: _initialSpots,
@@ -303,7 +311,7 @@ class _InflationScreenState extends State<InflationScreen> {
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 28,
-                      interval: _axisInterval(_chartMaxX),
+                      interval: _axisInterval(view.xSpan),
                       getTitlesWidget: (value, meta) => Text(
                         value.toStringAsFixed(0),
                         style: const TextStyle(fontSize: 11),
@@ -323,8 +331,13 @@ class _InflationScreenState extends State<InflationScreen> {
                     ),
                   ),
                 ),
-                gridData: const FlGridData(show: true),
+                gridData: FlGridData(
+                  show: true,
+                  horizontalInterval: graphGridStep(view.ySpan),
+                  verticalInterval: graphGridStep(view.xSpan),
+                ),
                 borderData: FlBorderData(show: true),
+              ),
               ),
             ),
           ),
