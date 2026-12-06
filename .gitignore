@@ -1,0 +1,13 @@
+# Signing material stays outside this repository.
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/local.properties
+
+# Present in this final-project folder, not part of the compiled application.
+software/prototypes/
+software/not-included/
+documentation/annotated-source/
+*.tex
+documentation/milestones/CSC480
