@@ -8,6 +8,6 @@
 # Present in this final-project folder, not part of the compiled application.
 software/prototypes/
 software/not-included/
-documentation/annotated-source/
+documentation/annotated-source/*.tex
 *.tex
 documentation/milestones/CSC480
